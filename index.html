@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sentiment Analyzer</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+      body {
+        font-family: 'Roboto', sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f0f2f5;
+      }
+      .wrapper {
+        display: flex;
+        height: 100vh;
+      }
+      .sidebar,
+      .notes {
+        width: 20%;
+        background: #fff;
+        padding: 20px;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        overflow-y: auto;
+      }
+      .main {
+        flex: 1;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+      }
+      .main textarea {
+        width: 100%;
+        height: 150px;
+        padding: 15px; 
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+        resize: vertical;
+        margin-bottom: 15px;
+      }
+      .main button {
+        padding: 12px 25px; 
+      }
+      h2 {
+        margin-top: 0;
+        color: #5f125d;
+      }
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+        resize: none;
+        margin-bottom: 10px;
+      }
+      button {
+        background: #5f125d;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      button:hover {
+        background: #a48eb3;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+      }
+      th {
+        background: #f7f7f7;
+      }
+      .mood {
+        font-weight: bold;
+      }
+      .unclear {
+        color: red;
+      }
+      .history-item,
+      .note-item {
+        margin-bottom: 10px;
+        padding: 10px;
+        background: #f7f7f7;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <!-- Ліва колонка: Історія -->
+      <div class="sidebar">
+        <h2>History</h2>
+        {% for item in history %}
+        <div class="history-item">
+          <b>{{ item.mood }}</b><br />
+          {{ item.text }}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Центр: Аналізатор -->
+      <div class="main">
+        <h2>💬 Sentiment Analyzer</h2>
+        <form method="POST">
+          <textarea
+            name="analyze_text"
+            placeholder="Enter your text here..."
+            required
+          ></textarea
+          ><br />
+          <button type="submit">Analyze</button>
+        </form>
+
+        {% if result %}
+        <table>
+          <tr>
+            <th>Text</th>
+            <th>Score</th>
+            <th>Magnitude</th>
+            <th>Mood</th>
+          </tr>
+          <tr>
+            <td>{{ result.text }}</td>
+            <td>{{ result.score }}</td>
+            <td>{{ result.magnitude }}</td>
+            <td class="{% if '⚠' in result.mood %}unclear{% endif %}">
+              {{ result.mood }}
+            </td>
+          </tr>
+        </table>
+        {% endif %}
+      </div>
+
+      <!-- Права колонка: Нотатник -->
+      <div class="notes">
+        <h2>Notes</h2>
+        <form method="POST">
+          <textarea name="note_text" placeholder="Write a note..."></textarea
+          ><br />
+          <button type="submit">Add Note</button>
+        </form>
+        {% for note in notes %}
+        <div class="note-item">{{ note }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </body>
+</html>
